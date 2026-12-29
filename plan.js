@@ -3,10 +3,14 @@ import{POOL,AVOID,REPL,COMP,FOOD,FOCUS,STRETCH,WARM}from'./data.js';
 export const bmi=p=>p.w/(p.h/100)**2;
 export const needsCoach=p=>p.med==='yes'||p.age<18||(p.goal==='lose'&&bmi(p)<18.5)||bmi(p)<17;
 export const WEEK={3:[[1,'push'],[3,'pull'],[5,'legs']],4:[[1,'push'],[2,'pull'],[4,'legs'],[6,'push']],5:[[1,'push'],[2,'pull'],[3,'legs'],[5,'push'],[6,'pull']]};
+const RATES={lose:[.2,.3,.4,.5],gain:[.2,.3,.4,.5]};
+// the weekly paces a client may pick: only those the calorie floor really allows, and no fast loss for a light client
+export const paces=p=>(RATES[p.goal]||[]).filter(r=>(p.goal!=='lose'||bmi(p)>=20||r<=.3)&&Math.abs(Math.abs(targets({...p,rate:r}).rate)-r)<.02);
 export function targets(p){
   const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),burn=bmr*((p.act==='stand'?1.5:1.35)+p.days*.035);
   const diff=p.goal==='lose'?(bmi(p)>=25?-500:-300):p.goal==='gain'?300:0;
-  const kcal=Math.max(bmr,burn+diff,p.sex==='m'?1500:1200);
+  const pace=RATES[p.goal]?.includes(p.rate)?p.rate*(p.goal==='lose'?-1100:1100):diff; // the client's own weekly pace; 7700 kcal a kilo
+  const kcal=Math.max(bmr,burn+pace,p.sex==='m'?1500:1200);
   // ISSA: 1.4–2.0 g/kg to build muscle, 1.8–2.4 g/kg to keep it in a deficit
   // above BMI 27 protein is set on the weight at BMI 27, so it stays sensible
   const ref=Math.min(p.w,27*(p.h/100)**2),P=Math.round(Math.min(ref*({lose:2.2,gain:2}[p.goal]||1.8),kcal*.4/4)),F=Math.round(kcal*.27/9),C=Math.round((kcal-P*4-F*9)/4);
