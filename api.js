@@ -16,6 +16,7 @@ export const forget=()=>keep(null);
 export const get=async p=>call('/rest/v1/'+p,{token:await token()});
 export const patch=async(p,body)=>call('/rest/v1/'+p,{method:'PATCH',body,token:await token(),headers:{Prefer:'return=minimal'}});
 export const upsert=async(p,body)=>call('/rest/v1/'+p,{method:'POST',body,token:await token(),headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+export const add=async(p,body)=>call('/rest/v1/'+p,{method:'POST',body,token:await token(),headers:{Prefer:'return=minimal'}});
 export const rpc=async(f,body={})=>call('/rest/v1/rpc/'+f,{method:'POST',body,token:await token()});
 // Private photo files: <user id>/<day>_<pose>.jpg
 const B='progress';
