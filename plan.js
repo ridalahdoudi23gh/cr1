@@ -7,8 +7,9 @@ export function targets(p){
   const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),burn=bmr*((p.act==='stand'?1.5:1.35)+p.days*.035);
   const diff=p.goal==='lose'?(bmi(p)>=25?-500:-300):p.goal==='gain'?300:0;
   const kcal=Math.max(bmr,burn+diff,p.sex==='m'?1500:1200);
+  // ISSA: 1.4–2.0 g/kg to build muscle, 1.8–2.4 g/kg to keep it in a deficit
   // above BMI 27 protein is set on the weight at BMI 27, so it stays sensible
-  const ref=Math.min(p.w,27*(p.h/100)**2),P=Math.round(ref*(p.goal==='lose'?1.9:1.7)),F=Math.round(kcal*.27/9),C=Math.round((kcal-P*4-F*9)/4);
+  const ref=Math.min(p.w,27*(p.h/100)**2),P=Math.round(Math.min(ref*({lose:2.2,gain:2}[p.goal]||1.8),kcal*.4/4)),F=Math.round(kcal*.27/9),C=Math.round((kcal-P*4-F*9)/4);
   return{kcal:Math.round(kcal/10)*10,P,C,F,rate:Math.abs(kcal-burn)<20?0:Math.round((kcal-burn)*7/7700*100)/100,water:Math.max(2.5,Math.min(4,Math.round(p.w*.035*2)/2))};
 }
 export function session(p,day,month){
@@ -31,7 +32,7 @@ export function dose(p,id,month){
 const r5=x=>Math.max(0,Math.round(x/5)*5);
 export function meals(t){
   const small=t.kcal<1700,big=t.kcal>2500,sum=(ms,i)=>ms.flat().reduce((a,[f,g])=>a+FOOD[f][i]*g/100,0);
-  const M=[[['egg',small?100:150],['oat',small?35:big?80:55]],[['rice',0],['chicken',0],['veg',150],['oil',0]],[['laban',200],['banana',100],['almond',small?10:20]],[['potato',0],['chicken',0],['veg',200],['oil',0]]];
+  const M=[[['egg',small?100:big?200:150],['oat',small?35:big?100:55]],[['rice',0],['chicken',0],['veg',150],['oil',0]],[['yogurt',small?150:200],['banana',100],['almond',small?10:20]],[['potato',0],['chicken',0],['veg',200],['oil',0]]];
   const leftC=Math.max(0,t.C-sum(M,2)),rice=r5(leftC*.6/.78),pot=r5((leftC-rice*.78)/.16);M[1][0][1]=rice;M[3][0][1]=pot;
   const ch=r5(Math.max(0,t.P-sum(M,1))/.225);M[1][1][1]=r5(ch*.55);M[3][1][1]=Math.max(0,ch-M[1][1][1]);
   const oil=Math.max(0,Math.round(t.F-sum(M,3)));M[1][3][1]=Math.ceil(oil/2);M[3][3][1]=Math.floor(oil/2);
