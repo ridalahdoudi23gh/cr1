@@ -1,4 +1,4 @@
-import{POOL,AVOID,REPL,COMP,FOOD,FOCUS,STRETCH}from'./data.js';
+import{POOL,AVOID,REPL,COMP,FOOD,FOCUS,STRETCH,WARM}from'./data.js';
 // Automatic program. Rep, set and rest ranges, the 200–500 kcal deficit and the doctor-clearance rule follow the ISSA course notes.
 export const bmi=p=>p.w/(p.h/100)**2;
 export const needsCoach=p=>p.med==='yes'||p.age<18||(p.goal==='lose'&&bmi(p)<18.5)||bmi(p)<17;
@@ -13,6 +13,7 @@ export function targets(p){
   return{kcal:Math.round(kcal/10)*10,P,C,F,rate:Math.abs(kcal-burn)<20?0:Math.round((kcal-burn)*7/7700*100)/100,water:Math.max(2.5,Math.min(4,Math.round(p.w*.035*2)/2))};
 }
 // The coach's review of the photos (rev): a weak muscle goes first, gets an extra set on two exercises and one more exercise if it had only one.
+export const warmup=(day,rev)=>[...new Set([...WARM[day],...(day==='pull'&&rev?.posture?.includes('shoulders')?['w_ext']:[])])];
 export const stretches=(day,rev)=>[...new Set([...(rev?.posture||[]).flatMap(k=>({shoulders:['s_chest'],pelvis:['s_hip','s_quad']})[k]||[]),...STRETCH[day]])].filter(x=>!(x==='s_cobra'&&rev?.posture?.includes('pelvis')));
 export function session(p,day,month,rev){
   let l=[...POOL[p.place][day]];
@@ -30,6 +31,7 @@ export function session(p,day,month,rev){
 }
 export function dose(p,id,month){
   if(id.startsWith('s_'))return{s:2,r:[20,30],rest:0,time:true,hold:true};
+  if(id.startsWith('w_'))return{s:2,r:[10,15],rest:0,warm:true};
   if(id==='plank')return{s:3,r:[20+month*10,30+month*10],rest:45,time:true};
   const c=COMP.includes(id),k=(month-1)%3,b=p.lv==='beg';
   if(k===0)return{s:3,r:b?[12,15]:[10,12],rest:60};

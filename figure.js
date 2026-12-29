@@ -42,6 +42,16 @@ s_calf:{A:{p:[.88,-.02],a:12,h:[.2,1.38,.62],f:[.1,.07,.28],fl:[-.1,.07,-.46],fd
 s_chest:{A:{...st,p:[.93,0],h:[.5,1.68,.02],ep:[1,-.4,0]},B:{p:[.93,.1],h:[.5,1.68,.02],f:[.12,.07,.16],fl:[-.12,.12,-.2],fdl:[-.5,.8]},m:['chest'],s:['delts'],eq:[['door',.56,0]],cam:[40,8],hold:1},
 s_shoulder:{A:{...st,h:[-.2,1.36,.34],hl:[.02,1.36,.36],ep:[1,-.1,.4],epl:[-1,-.6,.3]},B:{h:[-.32,1.4,.22],hl:[-.02,1.38,.3]},m:['delts'],s:['mid'],eq:[],cam:[25,8],hold:1},
 };
+// warm-up: light moves. circ makes the hands draw a full circle [x, y, z, radius]
+Object.assign(MOVES,{
+w_circles:{A:{...st,h:[.42,1.39,.5],ep:[.3,-1,-.2]},B:{h:[.42,1.39,-.5]},circ:[.42,1.4,-.02,.56],m:['delts'],s:['traps'],eq:[],cam:[50,10]},
+w_ext:{A:{...st,h:[.17,1.1,.33],ep:[.05,-1,-.75]},B:{h:[.47,1.1,.17],ep:[-.5,-1,-.4]},m:['delts'],s:['mid'],eq:['band'],cam:[25,14]},
+w_apart:{A:{...st,h:[.14,1.42,.6],ep:[1,-.5,0]},B:{h:[.74,1.42,.12],ep:[.3,-1,-.3]},m:['mid'],s:['delts','traps'],eq:['band'],cam:[40,14]},
+w_wall:{A:{...st,h:[.5,1.52,-.02],ep:[.6,-1,0]},B:{h:[.3,1.95,-.02],ep:[1,-.6,0]},m:['delts'],s:['traps','mid'],eq:[['wall',-.21]],cam:[28,8]},
+w_swing:{A:{...st,h:[.55,1.3,.05],ep:[.2,-1,-.2],f:[.1,.33,-.52],fd:[-.7,.6],fl:[-.1,.07,0],fdl:[0,1]},B:{f:[.1,.46,.62],fd:[.8,.6]},M:{f:[.1,.12,.05]},m:['hams','quads'],s:['glutes'],eq:[],cam:[65,8]},
+w_squat:{A:{p:[.92,-.02],a:3,h:[.16,1.38,.56],f:[.2,.07,0],ep:[.4,-1,0],kp:[.4,.1,1]},B:{p:[.5,-.24],a:32,h:[.16,1.12,.6]},m:['quads','glutes'],s:[],eq:[],cam:[55,12]},
+w_hinge:{A:{...st,h:[.17,.95,.06],ep:[1,.1,-.5]},B:{p:[.87,-.2],a:62,h:[.17,.88,-.08],ep:[1,.5,-.2]},m:['hams','glutes'],s:['low'],eq:[],cam:[75,10]},
+});
 MOVES.dbrow={...MOVES.row,eq:['db']};
 const DEF={ep:[0,-.1,-1],kp:[.12,.1,1],fd:[0,1]};
 for(const k in MOVES){const m=MOVES[k];m.A={...DEF,...m.A};m.B={...m.A,...m.B};if(m.A.fl&&!m.B.fl)m.B.fl=m.A.fl;if(m.B.fl&&!m.A.fl){m.A.fl=[-m.A.f[0],m.A.f[1],m.A.f[2]];m.A.fdl=m.A.fd}}
@@ -100,12 +110,13 @@ export function createStage(){
     for(const e of mv.eq){const[k,a,b,c]=Array.isArray(e)?e:[e];
       if(k==='bar'){const g=new T.Group();gear.add(g);const b0=cyl(.013,1.6,steel,g);b0.rotation.z=Math.PI/2;for(const s of[-1,1])for(const[x,rr,w]of[[.62,.19,.04],[.67,.15,.035]]){const p=cyl(rr,w,dark,g);p.rotation.z=Math.PI/2;p.position.x=s*x;const q=cyl(rr*.35,w+.006,steel,g);q.rotation.z=Math.PI/2;q.position.x=s*x}live.push(h=>g.position.copy(h[0]).add(h[1]).multiplyScalar(.5))}
       if(k==='grip'){const g=cyl(.014,1,steel,gear);g.rotation.z=Math.PI/2;live.push(h=>{g.scale.y=h[0].distanceTo(h[1])+.14;g.position.copy(h[0]).add(h[1]).multiplyScalar(.5)})}
+      if(k==='band'){const g=cyl(.009,1,hot,gear);live.push(h=>{g.scale.y=h[0].distanceTo(h[1]);g.rotation.z=Math.PI/2;g.position.copy(h[0]).add(h[1]).multiplyScalar(.5)})}
       if(k==='db'||k==='dbz')for(const i of[0,1]){const g=new T.Group();gear.add(g);cyl(.014,.2,steel,g);for(const s of[-1,1]){const p=cyl(.052,.07,dark,g);p.position.y=s*.1}k==='db'?g.rotation.z=Math.PI/2:g.rotation.x=Math.PI/2;live.push(h=>g.position.copy(h[i]))}
       if(k==='gob'){const g=new T.Group();gear.add(g);cyl(.016,.22,steel,g);for(const s of[-1,1])cyl(.075,.08,dark,g).position.y=s*.12;live.push(h=>g.position.copy(h[0]).add(h[1]).multiplyScalar(.5))}
       if(k==='bench'){box(.28,.07,c-b,pad,0,a-.035,(b+c)/2);for(const z of[b+.1,c-.1]){box(.05,a-.07,.05,steel,0,(a-.07)/2,z);box(.36,.03,.06,steel,0,.015,z)}}
       if(k==='incl'){box(.3,.07,.32,pad,0,a-.03,b+.1);const o=box(.28,.78,.07,pad,0,0,0);o.rotation.x=c*R;const u=V(0,Math.cos(c*R),Math.sin(c*R)),n=V(0,Math.sin(c*R),-Math.cos(c*R));o.position.set(0,.56,b+.03).addScaledVector(u,.36).addScaledVector(n,.145);box(.05,a,.05,steel,0,a/2,b+.1);box(.05,.62,.05,steel,0,.31,b-.42);box(.06,.05,.72,steel,0,.025,b-.16)}
       if(k==='seat'){box(.34,.07,.4,pad,0,a-.035,b+.06);box(.07,a-.07,.07,steel,0,(a-.07)/2,b+.05);box(.36,.03,.3,steel,0,.015,b+.05)}
-      if(k==='wall')box(1.5,2.1,.05,pad,0,1.05,a+.03);
+      if(k==='wall')box(1.5,2.1,.05,pad,0,1.05,a+(a<0?-.03:.03));
       if(k==='door'){for(const s of[-1,1])box(.09,2.2,.14,dark,s*a,1.1,b+.02);box(a*2+.09,.09,.14,dark,0,2.2,b+.02)}
       if(k==='hyper'){const o=box(.34,.32,.08,pad,0,.62,.08);o.rotation.x=45*R;const l=box(.06,1.05,.06,steel,0,.36,-.16);l.rotation.x=48*R;box(.06,.05,1.1,steel,0,.03,-.05);box(.4,.05,.06,steel,0,.03,.48);const q=box(.4,.04,.2,dark,0,.14,-.56);q.rotation.x=45*R;for(const s of[-1,1]){const c=cyl(.05,.16,dark,gear);c.rotation.z=Math.PI/2;c.position.set(s*.1,.34,-.5)}}
       if(k==='cable')wire(a,b);if(k==='rope')wire(a,b,true);
@@ -114,7 +125,7 @@ export function createStage(){
         live.push((h,f)=>{const c=V(0,(f[0].y+f[1].y)/2,(f[0].z+f[1].z)/2).add(V(0,.1,.02));pl.position.copy(c).add(V(0,.0,.02));for(const[p,s]of w)p.position.set(s*.32,c.y+.05,c.z+.07)})}
     }};
   let mv,id;
-  const pose=t=>{const{A,B,M={}}=mv,g=k=>mix(A[k],B[k],t,M[k]),[py,pz]=g('p'),a=(A.a+(B.a-A.a)*t)*R;
+  const pose=t=>{const{A,B,M={}}=mv,ci=mv.circ,g=k=>k==='h'&&ci?[ci[0],ci[1]+ci[3]*Math.sin(t*2*Math.PI),ci[2]+ci[3]*Math.cos(t*2*Math.PI)]:mix(A[k],B[k],t,M[k]),[py,pz]=g('p'),a=(A.a+(B.a-A.a)*t)*R;
     torso.position.set(0,py,pz);torso.rotation.x=a;torso.updateMatrix();
     const H=[],F=[];
     [1,-1].forEach((s,i)=>{const mr=v=>V(v[0]*s,v[1],v[2]);
@@ -125,7 +136,7 @@ export function createStage(){
   let az=0,el=0,cen=V(0,1,0),dist=5;
   const look=()=>{const c=Math.cos(el);cam.position.set(cen.x+dist*Math.sin(az)*c,cen.y+dist*Math.sin(el),cen.z+dist*Math.cos(az)*c);cam.lookAt(cen)};
   const bx=new T.Box3(),b2=new T.Box3();
-  const fit=()=>{bx.makeEmpty();for(const t of[0,.5,1]){pose(t);S.updateMatrixWorld();for(const o of[torso,...arms.flat(),...legs.flat()])bx.union(b2.setFromObject(o));if(mv.eq.length)for(const o of gear.children)if(o.type==='Group')bx.union(b2.setFromObject(o))}
+  const fit=()=>{bx.makeEmpty();for(const t of mv.circ?[0,.25,.5,.75]:[0,.5,1]){pose(t);S.updateMatrixWorld();for(const o of[torso,...arms.flat(),...legs.flat()])bx.union(b2.setFromObject(o));if(mv.eq.length)for(const o of gear.children)if(o.type==='Group')bx.union(b2.setFromObject(o))}
     bx.getCenter(cen);const s=bx.getSize(V(0,0,0)),hw=Math.hypot(s.x*Math.cos(az),s.z*Math.sin(az))/2+.05,hh=s.y/2+.08,k=Math.tan(cam.fov*R/2);dist=Math.max(hh/k,hw/(k*cam.aspect))+Math.max(s.x,s.z)*.3;look()};
   const set=n=>{id=n;mv=MOVES[n];setGear(mv);for(const k in parts)for(const o of parts[k])o.material=mv.m.includes(k)?hot:mv.s.includes(k)?warm:k==='glutes'?dark:skin;az=mv.cam[0]*R;el=mv.cam[1]*R};
   const size=(w,h)=>{r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
@@ -138,7 +149,7 @@ export function createStage(){
   let ph=0,last=0;
   const loop=n=>{raf=requestAnimationFrame(loop);if(!host?.isConnected)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(play){ph+=dt;pose(cyc(ph))}else if(!drag)return;r.render(S,cam)};
   // 1.2 s one way, short hold, 2 s back
-  const cyc=x=>{const e=u=>u*u*(3-2*u);if(mv.hold){x%=8;return x<2?e(x/2):x<6?1-.06*Math.sin((x-2)*Math.PI/2)**2:1-e((x-6)/2)}x%=4;return x<1.2?e(x/1.2):x<1.6?1:x<3.6?1-e((x-1.6)/2):0};
+  const cyc=x=>{const e=u=>u*u*(3-2*u);if(mv.circ)return x/2.4%1;if(mv.hold){x%=8;return x<2?e(x/2):x<6?1-.06*Math.sin((x-2)*Math.PI/2)**2:1-e((x-6)/2)}x%=4;return x<1.2?e(x/1.2):x<1.6?1:x<3.6?1-e((x-1.6)/2):0};
   return{
     show(el0,n,moving=true){if(host)ro.unobserve(host);host=el0;host.append(cv);set(n);size(host.clientWidth||300,host.clientHeight||300);fit();play=moving;ph=0;pose(moving?0:.5);r.render(S,cam);ro.observe(host);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)},
     toggle(){play=!play;return play},get playing(){return play},get id(){return id},
