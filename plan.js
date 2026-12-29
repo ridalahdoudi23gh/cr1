@@ -1,0 +1,40 @@
+import{POOL,AVOID,REPL,COMP,FOOD}from'./data.js';
+// Automatic program. Rep, set and rest ranges, the 200–500 kcal deficit and the doctor-clearance rule follow the ISSA course notes.
+export const bmi=p=>p.w/(p.h/100)**2;
+export const needsCoach=p=>p.med==='yes'||p.age<18||(p.goal==='lose'&&bmi(p)<18.5)||bmi(p)<17;
+export const WEEK={3:[[1,'push'],[3,'pull'],[5,'legs']],4:[[1,'push'],[2,'pull'],[4,'legs'],[6,'push']],5:[[1,'push'],[2,'pull'],[3,'legs'],[5,'push'],[6,'pull']]};
+export function targets(p){
+  const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161),burn=bmr*((p.act==='stand'?1.5:1.35)+p.days*.035);
+  const diff=p.goal==='lose'?(bmi(p)>=25?-500:-300):p.goal==='gain'?300:0;
+  const kcal=Math.max(bmr,burn+diff,p.sex==='m'?1500:1200);
+  // above BMI 27 protein is set on the weight at BMI 27, so it stays sensible
+  const ref=Math.min(p.w,27*(p.h/100)**2),P=Math.round(ref*(p.goal==='lose'?1.9:1.7)),F=Math.round(kcal*.27/9),C=Math.round((kcal-P*4-F*9)/4);
+  return{kcal:Math.round(kcal/10)*10,P,C,F,rate:Math.abs(kcal-burn)<20?0:Math.round((kcal-burn)*7/7700*100)/100,water:Math.max(2.5,Math.min(4,Math.round(p.w*.035*2)/2))};
+}
+export function session(p,day,month){
+  let l=[...POOL[p.place][day]];
+  if(p.place==='gym'&&p.lv==='beg'){l=l.map(x=>({squat:'goblet'})[x]||x).filter(x=>!['row','legext'].includes(x))}
+  if(day==='legs'&&p.sex==='f'&&p.place==='gym'&&!l.includes('hipthrust'))l.splice(1,0,'hipthrust');
+  if(month%2===0){[l[0],l[1]]=[l[1],l[0]];if(day==='legs'&&p.place==='gym'&&p.lv!=='beg')l=l.map(x=>x==='legpress'?'lunge':x)}
+  if(p.pain!=='none'){const bad=AVOID[p.pain];const had=l.length;l=l.filter(x=>!bad.includes(x));for(const r of REPL[p.pain])if(l.length<had&&!l.includes(r)&&!(p.place==='home'&&['hipthrust','cablerow','pushdown'].includes(r))&&((day==='legs')===['hipthrust','bridge'].includes(r))&&!(r==='cablerow'&&day!=='pull')&&!(r==='pushdown'&&day!=='push'))l.push(r)}
+  for(const x of['plank','bridge'])if(l.length<3&&!l.includes(x))l.push(x);
+  return l.map(id=>({id,...dose(p,id,month)}));
+}
+export function dose(p,id,month){
+  if(id.startsWith('s_'))return{s:2,r:[20,30],rest:0,time:true,hold:true};
+  if(id==='plank')return{s:3,r:[20+month*10,30+month*10],rest:45,time:true};
+  const c=COMP.includes(id),k=(month-1)%3,b=p.lv==='beg';
+  if(k===0)return{s:3,r:b?[12,15]:[10,12],rest:60};
+  if(k===1)return{s:c&&!b?4:3,r:b?[10,12]:[8,12],rest:60};
+  return c?{s:b?3:4,r:b?[8,10]:[6,8],rest:b?90:120}:{s:3,r:[10,12],rest:60};
+}
+const r5=x=>Math.max(0,Math.round(x/5)*5);
+export function meals(t){
+  const small=t.kcal<1700,big=t.kcal>2500,sum=(ms,i)=>ms.flat().reduce((a,[f,g])=>a+FOOD[f][i]*g/100,0);
+  const M=[[['egg',small?100:150],['oat',small?35:big?80:55]],[['rice',0],['chicken',0],['veg',150],['oil',0]],[['laban',200],['banana',100],['almond',small?10:20]],[['potato',0],['chicken',0],['veg',200],['oil',0]]];
+  const leftC=Math.max(0,t.C-sum(M,2)),rice=r5(leftC*.6/.78),pot=r5((leftC-rice*.78)/.16);M[1][0][1]=rice;M[3][0][1]=pot;
+  const ch=r5(Math.max(0,t.P-sum(M,1))/.225);M[1][1][1]=r5(ch*.55);M[3][1][1]=Math.max(0,ch-M[1][1][1]);
+  const oil=Math.max(0,Math.round(t.F-sum(M,3)));M[1][3][1]=Math.ceil(oil/2);M[3][3][1]=Math.floor(oil/2);
+  const out=M.map(m=>m.filter(x=>x[1]>0)),P=sum(out,1),C=sum(out,2),F=sum(out,3);
+  return{list:out,P:Math.round(P),C:Math.round(C),F:Math.round(F),kcal:Math.round((P*4+C*4+F*9)/10)*10};
+}

@@ -1,0 +1,22 @@
+import*as api from'./api.js';
+import{EX}from'./data.js';
+// The phone works offline; whatever differs from the last saved copy is sent when there is a connection.
+const K='cr1.sent';const read=()=>{try{return JSON.parse(localStorage[K]||'{}')}catch{return{}}},write=v=>{try{localStorage[K]=JSON.stringify(v)}catch{}};
+const shape=S=>{const{name,...answers}=S.p,me=api.uid(),m={},l={};for(const d of new Set([...Object.keys(S.wt),...Object.keys(S.waist)]))m[d]={user_id:me,day:d,kg:S.wt[d]??null,waist:S.waist[d]??null};
+  for(const ex in S.log)for(const q of S.log[ex])l[ex+'|'+q.d]={user_id:me,exercise:ex,day:q.d,sets:q.s};
+  return{p:S.done?{name:String(name).slice(0,60),lang:S.lang,month:S.month,swaps:S.swap,answers}:null,m,l}};
+const diff=(a,b={})=>Object.keys(a).filter(k=>JSON.stringify(a[k])!==b[k]);
+let busy,again;
+export async function push(S){if(busy){again=true;return busy}busy=(async()=>{do{again=false;const n=shape(S),o=read(),p=n.p&&JSON.stringify(n.p);
+  if(p&&p!==o.p){await api.patch('profiles?user_id=eq.'+api.uid(),n.p);write({...read(),p})}
+  for(const[k,t,c]of[['m','measures','user_id,day'],['l','set_logs','user_id,exercise,day']]){const d=diff(n[k],o[k]);if(d.length){await api.upsert(t+'?on_conflict='+c,d.map(i=>n[k][i]));const w=read();w[k]={...w[k]};for(const i of d)w[k][i]=JSON.stringify(n[k][i]);write(w)}}
+  }while(again)})();try{await busy}finally{busy=null}}
+export async function access(S){const[a]=await api.get('access?select=until,paid,held&user_id=eq.'+api.uid());if(a)Object.assign(S,{until:a.until,paid:a.paid,held:a.held})}
+export async function pull(S){const me='user_id=eq.'+api.uid();const[[p],m,l,c]=await Promise.all([api.get('profiles?select=name,lang,answers,swaps,month&'+me),api.get('measures?select=day,kg,waist&order=day&limit=1000&'+me),api.get('set_logs?select=exercise,day,sets&order=day.desc&limit=1000&'+me),api.rpc('am_i_coach'),access(S)]);
+  S.coach=c===true;if(p&&Object.keys(p.answers).length){S.done=true;S.lang=p.lang;S.month=p.month;S.swap=Object.fromEntries(Object.entries(p.swaps).filter(([a,b])=>EX[a]&&EX[b]));S.p={...S.p,...p.answers,name:p.name}}
+  S.wt={};S.waist={};S.log={};for(const q of m){if(q.kg!=null)S.wt[q.day]=+q.kg;if(q.waist!=null)S.waist[q.day]=+q.waist}
+  for(const q of l.reverse())if(EX[q.exercise])(S.log[q.exercise]??=[]).push({d:q.day,s:q.sets.map(z=>[+z?.[0]||0,+z?.[1]||0])});
+  const n=shape(S);write({p:n.p&&JSON.stringify(n.p),m:Object.fromEntries(Object.entries(n.m).map(([k,v])=>[k,JSON.stringify(v)])),l:Object.fromEntries(Object.entries(n.l).map(([k,v])=>[k,JSON.stringify(v)]))})}
+export const clear=()=>{try{localStorage.removeItem(K)}catch{}};
+export async function clients(){const[p,a,m]=await Promise.all([api.get('profiles?select=user_id,name,answers,created_at&order=created_at.desc&limit=500'),api.get('access?select=user_id,until,paid,held&limit=500'),api.get('measures?select=user_id,day,kg&kg=not.is.null&order=day.desc&limit=1000')]);
+  return p.filter(c=>c.user_id!==api.uid()).map(c=>{const w=m.filter(q=>q.user_id===c.user_id);return{id:c.user_id,name:c.name,p:c.answers,...(a.find(q=>q.user_id===c.user_id)||{}),last:w[0]&&+w[0].kg,first:w.at(-1)&&+w.at(-1).kg,day:w[0]?.day}})}
