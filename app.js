@@ -93,7 +93,7 @@ const vid=async(id,f)=>{const s=(await db()).transaction('v',f?'readwrite':'read
 let vurl;async function video(){const id=S.ex;try{const f=await vid(id),b=document.getElementById('vbox');if(!f||!b||S.ex!==id)return;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(f);const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=vurl;b.replaceChildren(v);document.getElementById('vl').textContent=t('vRep')}catch{}}
 let list0=null;const news=q=>!!q.shot&&!(q.rev?.seen>=q.shot);
 // Progress photos. Files stay on the server; the page keeps them in memory only while it is open.
-const POSES=['front','side','back'],pn=k=>t({front:'front',side:'side1',back:'back1'}[k]);let ph=null;
+const POSES=['front','back','right','left'],pn=k=>t({front:'front',back:'back1',right:'right',left:'left'}[k]);let ph=null;
 const urls=new Map(),dropUrls=()=>{for(const u of urls.values())URL.revokeObjectURL(u);urls.clear()};
 const openPh=async(id,page)=>{dropUrls();ph={id,names:null};S.page=page;draw();try{const n=await api.files(id);if(ph?.id!==id)return;ph.names=n;const d=days();ph.a=d[0];ph.b=d.at(-1);if(S.page===page)draw(true)}catch{fail('eNet')}};
 const days=()=>[...new Set((ph?.names||[]).map(n=>n.slice(0,10)))];
