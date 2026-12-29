@@ -17,3 +17,10 @@ export const get=async p=>call('/rest/v1/'+p,{token:await token()});
 export const patch=async(p,body)=>call('/rest/v1/'+p,{method:'PATCH',body,token:await token(),headers:{Prefer:'return=minimal'}});
 export const upsert=async(p,body)=>call('/rest/v1/'+p,{method:'POST',body,token:await token(),headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
 export const rpc=async(f,body={})=>call('/rest/v1/rpc/'+f,{method:'POST',body,token:await token()});
+// Private photo files: <user id>/<day>_<pose>.jpg
+const B='progress';
+export const files=async id=>(await call('/storage/v1/object/list/'+B,{method:'POST',body:{prefix:id,limit:1000,sortBy:{column:'name',order:'asc'}},token:await token()})).map(f=>f.name).filter(n=>/^\d{4}-\d\d-\d\d_(front|side|back)\.jpg$/.test(n)).sort();
+const raw=async(path,o={})=>{const r=await fetch(CFG.url+'/storage/v1/object/'+path,{...o,headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),...o.headers}});if(!r.ok)throw Object.assign(new Error('http '+r.status),{status:r.status});return r};
+export const photo=async(id,name)=>(await raw(`authenticated/${B}/${id}/${name}`,{cache:'no-store'})).blob();
+export const putPhoto=(name,blob)=>raw(`${B}/${uid()}/${name}`,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'no-store'}});
+export const dropPhotos=async names=>{if(names.length)await call('/storage/v1/object/'+B,{method:'DELETE',body:{prefixes:names.map(n=>uid()+'/'+n)},token:await token()})};

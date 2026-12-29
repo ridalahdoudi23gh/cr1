@@ -1,4 +1,4 @@
-import{POOL,AVOID,REPL,COMP,FOOD}from'./data.js';
+import{POOL,AVOID,REPL,COMP,FOOD,FOCUS,STRETCH}from'./data.js';
 // Automatic program. Rep, set and rest ranges, the 200–500 kcal deficit and the doctor-clearance rule follow the ISSA course notes.
 export const bmi=p=>p.w/(p.h/100)**2;
 export const needsCoach=p=>p.med==='yes'||p.age<18||(p.goal==='lose'&&bmi(p)<18.5)||bmi(p)<17;
@@ -12,14 +12,21 @@ export function targets(p){
   const ref=Math.min(p.w,27*(p.h/100)**2),P=Math.round(Math.min(ref*({lose:2.2,gain:2}[p.goal]||1.8),kcal*.4/4)),F=Math.round(kcal*.27/9),C=Math.round((kcal-P*4-F*9)/4);
   return{kcal:Math.round(kcal/10)*10,P,C,F,rate:Math.abs(kcal-burn)<20?0:Math.round((kcal-burn)*7/7700*100)/100,water:Math.max(2.5,Math.min(4,Math.round(p.w*.035*2)/2))};
 }
-export function session(p,day,month){
+// The coach's review of the photos (rev): a weak muscle goes first, gets an extra set on two exercises and one more exercise if it had only one.
+export const stretches=(day,rev)=>[...new Set([...(rev?.posture||[]).flatMap(k=>({shoulders:['s_chest'],pelvis:['s_hip','s_quad']})[k]||[]),...STRETCH[day]])].filter(x=>!(x==='s_cobra'&&rev?.posture?.includes('pelvis')));
+export function session(p,day,month,rev){
   let l=[...POOL[p.place][day]];
   if(p.place==='gym'&&p.lv==='beg'){l=l.map(x=>({squat:'goblet'})[x]||x).filter(x=>!['row','legext'].includes(x))}
   if(day==='legs'&&p.sex==='f'&&p.place==='gym'&&!l.includes('hipthrust'))l.splice(1,0,'hipthrust');
   if(month%2===0){[l[0],l[1]]=[l[1],l[0]];if(day==='legs'&&p.place==='gym'&&p.lv!=='beg')l=l.map(x=>x==='legpress'?'lunge':x)}
   if(p.pain!=='none'){const bad=AVOID[p.pain];const had=l.length;l=l.filter(x=>!bad.includes(x));for(const r of REPL[p.pain])if(l.length<had&&!l.includes(r)&&!(p.place==='home'&&['hipthrust','cablerow','pushdown'].includes(r))&&((day==='legs')===['hipthrust','bridge'].includes(r))&&!(r==='cablerow'&&day!=='pull')&&!(r==='pushdown'&&day!=='push'))l.push(r)}
   for(const x of['plank','bridge'])if(l.length<3&&!l.includes(x))l.push(x);
-  return l.map(id=>({id,...dose(p,id,month)}));
+  const bad=AVOID[p.pain]||[],plus={},put=(x,max=8)=>{if(x&&!l.includes(x)&&!bad.includes(x)&&l.length<max)l.push(x)};
+  for(const m of rev?.focus||[]){const f=FOCUS[m];if(f.d!==day)continue;const can=f[p.place].filter(x=>!bad.includes(x)&&!(p.lv==='beg'&&x==='squat')),hit=()=>l.filter(x=>f.all.includes(x)||(m==='tri'&&p.place==='home'&&x==='pushup'));
+    if(hit().length<2)put(can.find(x=>!l.includes(x)),9);const h=hit();for(const x of h.slice(0,2))if(Object.keys(plus).length<4)plus[x]=1;const top=h.find(x=>COMP.includes(x));if(top)l=[top,...l.filter(x=>x!==top)]}
+  const q=rev?.posture||[],home=p.place==='home';if(day==='pull'){if(q.includes('shoulders')){if(home)plus.dbrow=1;else{put('facepull');plus.facepull=1}}if(q.includes('side')&&!home)put('dbrow')}
+  if(q.includes('pelvis')){if(day==='legs')put('bridge');if(day==='push')put('plank')}if(q.includes('side')&&day==='legs')put('lunge');
+  return l.map(id=>{const e={id,...dose(p,id,month)};if(plus[id]){e.s++;e.plus=1}return e});
 }
 export function dose(p,id,month){
   if(id.startsWith('s_'))return{s:2,r:[20,30],rest:0,time:true,hold:true};
