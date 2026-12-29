@@ -14,8 +14,10 @@ public class MainActivity extends BridgeActivity {
             @Override
             public void handleOnBackPressed() {
                 WebView view = getBridge() == null ? null : getBridge().getWebView();
-                if (view != null && view.canGoBack()) view.goBack();
-                else moveTaskToBack(true);
+                if (view == null) { moveTaskToBack(true); return; }
+                view.evaluateJavascript("!!(window.cr1Back && window.cr1Back())", handled -> {
+                    if (!"true".equals(handled)) moveTaskToBack(true);
+                });
             }
         });
     }

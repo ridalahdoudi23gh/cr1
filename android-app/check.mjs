@@ -12,5 +12,6 @@ must('server answers',await js("import('./config.js').then(m=>fetch(m.CFG.url+'/
 must('font',await js("document.fonts.load('700 16px Alexandria').then(f=>f.length>0)"),true);
 await js("document.querySelector('[data-a=start]').click()");await W(1500);must('sign-up',await h1(),'Create your account');shot('2-signup');
 sh('adb shell input keyevent 4');await W(1500);must('after back button',await js("!!document.querySelector('[data-a=start]')"),true);
+await js("document.querySelector('[data-a=authm]').click()");await W(1000);await js("document.querySelector('[data-a=doc][data-v=priv]')?.click()||document.querySelector('[data-a=authm]').click()");await W(1000);sh('adb shell input keyevent 4');await W(1200);must('second page back',await js("!!document.querySelector('#am')"),true);sh('adb shell input keyevent 4');await W(1200);
 await js("document.querySelector('[data-a=lang][data-v=ar]').click()");await W(1500);shot('3-arabic');must('wide',await js('document.documentElement.scrollWidth-innerWidth'),0);
 sh('adb shell input keyevent 4');await W(1500);must('app still running',sh(`adb shell pidof ${P}`).trim(),pid);ws.close();

@@ -1,1 +1,1 @@
-{"appId":"com.coachreda.cr1","appName":"CR1","webDir":"www","backgroundColor":"#2a060d","android":{"backgroundColor":"#2a060d"}}
+{"appId":"com.coachreda.cr1","appName":"CR1","webDir":"www","backgroundColor":"#2a060d","android":{"backgroundColor":"#2a060d"},"plugins":{"SystemBars":{"style":"DARK","initialViewportFitValueHint":"cover"}}}
