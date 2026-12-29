@@ -14,4 +14,6 @@ await js("document.querySelector('[data-a=start]').click()");await W(1500);must(
 sh('adb shell input keyevent 4');await W(1500);must('after back button',await js("!!document.querySelector('[data-a=start]')"),true);
 await js("document.querySelector('[data-a=start]').click()");await W(1000);await js("document.querySelector('[data-a=doc][data-v=priv]').click()");await W(1000);must('privacy page',await h1(),'Privacy policy');sh('adb shell input keyevent 4');await W(1200);must('second page back',await js("!!document.querySelector('#am')"),true);sh('adb shell input keyevent 4');await W(1200);
 await js("document.querySelector('[data-a=lang][data-v=ar]').click()");await W(1500);shot('3-arabic');must('wide',await js('document.documentElement.scrollWidth-innerWidth'),0);
-sh('adb shell input keyevent 4');await W(1500);must('left the app',sh('adb shell dumpsys activity activities').match(/topResumedActivity.*/)?.[0].includes(P),false);must('app still running',sh(`adb shell pidof ${P}`).trim(),pid);ws.close();
+// one press only; the emulator can be slow to report that the home screen is in front
+sh('adb shell input keyevent 4');const t0=Date.now();let front=true;while(front&&Date.now()-t0<12000){await W(500);front=sh('adb shell dumpsys activity activities').match(/topResumedActivity.*/)?.[0].includes(P)??true}
+console.log('waited ms',Date.now()-t0);must('still in front',front,false);must('app still running',sh(`adb shell pidof ${P}`).trim(),pid);ws.close();
