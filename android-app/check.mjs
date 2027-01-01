@@ -10,7 +10,7 @@ const must=(name,v,want)=>{console.log(name,JSON.stringify(v));if(want!==undefin
 // the emulator can be slow to deliver a key press: wait for the page, at most 12 seconds
 const until=async e=>{const t=Date.now();let v;while(!(v=await js(e))&&Date.now()-t<12000)await W(300);console.log('ms',Date.now()-t);return v};
 must('native',await js('Capacitor.isNativePlatform()'),true);must('welcome',await h1());must('3d canvas',await js("!!document.querySelector('.fig canvas')"),true);shot('1-welcome');
-must('server answers',await js("import('./config.js').then(m=>fetch(m.CFG.url+'/auth/v1/health',{headers:{apikey:m.CFG.key}})).then(r=>r.status)"),200);
+must('server answers',await until("import('./config.js').then(m=>fetch(m.CFG.url+'/auth/v1/health',{headers:{apikey:m.CFG.key}})).then(r=>r.status).catch(()=>0)"),200);
 must('font',await js("document.fonts.load('700 16px Alexandria').then(f=>f.length>0)"),true);
 await js("document.querySelector('[data-a=start]').click()");await W(1500);must('sign-up',await h1(),'Create your account');shot('2-signup');
 sh('adb shell input keyevent 4');await W(1500);must('after back button',await until("!!document.querySelector('[data-a=start]')"),true);

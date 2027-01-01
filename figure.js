@@ -52,9 +52,38 @@ w_swing:{A:{...st,h:[.55,1.3,.05],ep:[.2,-1,-.2],f:[.1,.33,-.52],fd:[-.7,.6],fl:
 w_squat:{A:{p:[.92,-.02],a:3,h:[.16,1.38,.56],f:[.2,.07,0],ep:[.4,-1,0],kp:[.4,.1,1]},B:{p:[.5,-.24],a:32,h:[.16,1.12,.6]},m:['quads','glutes'],s:[],eq:[],cam:[55,12]},
 w_hinge:{A:{...st,h:[.17,.95,.06],ep:[1,.1,-.5]},B:{p:[.87,-.2],a:62,h:[.17,.88,-.08],ep:[1,.5,-.2]},m:['hams','glutes'],s:['low'],eq:[],cam:[75,10]},
 });
+// more gym and home moves
+const seat=['seat',.46,0],up={p:[.57,0],a:-3,f:[.15,.07,.4],kp:[.1,1,.8]},lie={p:[.56,.25],a:-90,f:[.24,.07,.7],kp:[.2,1,.5]},flat=['bench',.45,-.62,.38],four={p:[.49,-.25],a:88,h:[.17,.05,.24],f:[.1,.08,-.66],ep:[.5,0,-1],kp:[0,-1,.15],fd:[-1,-.1]};
+Object.assign(MOVES,{
+pecdeck:{A:{...up,h:[.7,1.17,.12],ep:[.6,-.5,-1]},B:{h:[.09,1.15,.52]},M:{h:[.5,1.16,.46]},m:['chest'],s:['delts'],eq:[seat],cam:[35,14]},
+revpec:{A:{...up,h:[.09,1.15,.52],ep:[1,-.1,0]},B:{h:[.7,1.17,.02]},M:{h:[.5,1.16,.42]},m:['delts','mid'],s:['traps'],eq:[seat],cam:[145,16]},
+chestpress:{A:{...up,h:[.3,1,.12],ep:[1,-.2,-1]},B:{h:[.2,1.02,.6]},m:['chest'],s:['tri','delts'],eq:['grip',seat],cam:[55,12]},
+dbbench:{A:{...lie,h:[.22,1.1,-.22],ep:[1,-.6,.3]},B:{h:[.42,.72,-.14]},m:['chest'],s:['tri','delts'],eq:['db',flat],cam:[125,22]},
+dbfly:{A:{...lie,h:[.1,1.1,-.22],ep:[1,-.5,.2]},B:{h:[.7,.74,-.2]},M:{h:[.5,1.02,-.21]},m:['chest'],s:['delts'],eq:['dbz',flat],cam:[155,24]},
+closeg:{A:{...lie,h:[.13,1.12,-.24],ep:[.35,-.4,1]},B:{h:[.15,.74,-.02]},m:['tri'],s:['chest','delts'],eq:['bar',flat],cam:[120,18]},
+skull:{A:{...lie,h:[.14,1.12,-.3],ep:[.15,.5,1]},B:{h:[.14,.8,-.56]},M:{h:[.14,1.02,-.5]},m:['tri'],s:['fore'],eq:['bar',flat],cam:[110,14]},
+ohtri:{A:{...up,h:[.05,1.28,-.28],ep:[.5,.6,1]},B:{h:[.05,1.62,-.02]},M:{h:[.05,1.48,-.26]},m:['tri'],s:['delts'],eq:['gob',seat],cam:[75,10]},
+shinc:{A:{p:[.56,.15],a:-20,h:[.34,1.36,.06],f:[.24,.07,.62],ep:[.8,-1,.2],kp:[.2,1,.5]},B:{h:[.2,1.84,-.06]},m:['delts'],s:['tri','chest'],eq:['db',['incl',.45,.12,-20]],cam:[40,12]},
+frontraise:{A:{...st,h:[.2,.84,.12],ep:[.6,0,-1]},B:{h:[.19,1.42,.58]},M:{h:[.2,1.08,.42]},m:['delts'],s:['chest'],eq:['db'],cam:[60,8]},
+reardelt:{A:{p:[.84,-.2],a:68,h:[.14,.5,.3],f:[.14,.07,0],ep:[1,.4,0]},B:{h:[.72,1,.26]},M:{h:[.5,.68,.28]},m:['delts','mid'],s:['traps'],eq:['dbz'],cam:[35,16]},
+pullup:{A:{p:[1.16,0],a:-2,h:[.34,2.2,.04],f:[.09,.42,-.3],ep:[1,-1,0],kp:[.05,.2,1],fd:[-.8,.4]},B:{p:[1.5,-.1],a:-10,f:[.09,.76,-.42]},m:['back'],s:['bi','mid'],eq:[['pbar',2.2,.04]],cam:[150,6]},
+sapd:{A:{...st,a:14,p:[.92,-.1],h:[.2,1.56,.56],ep:[1,.1,-.2]},B:{h:[.2,.86,.2]},M:{h:[.2,1.16,.58]},m:['back'],s:['tri'],eq:['grip',['cable',2.15,.8]],cam:[70,8]},
+csrow:{A:{p:[.74,-.27],a:47,h:[.23,.5,.1],f:[.17,.07,-.5],ep:[.4,.6,-1],kp:[.1,-.2,1]},B:{h:[.28,.86,-.08]},m:['mid','back'],s:['bi','traps'],eq:['db',['proneb']],cam:[120,18]},
+shrug:{A:{...st,h:[.27,.83,.03]},B:{h:[.27,.89,.03],ep:[.5,0,-1]},m:['traps'],s:['fore'],eq:['dbz'],cam:[150,10]},
+bbcurl:{A:{...st,h:[.2,.84,.1],ep:[0,-.3,-1]},B:{h:[.19,1.38,.25],ep:[0,-1,-.4]},M:{h:[.2,1.14,.36]},m:['bi'],s:['fore'],eq:['bar'],cam:[45,8]},
+hammer:{A:{...st,h:[.23,.86,.09],ep:[0,-.3,-1]},B:{h:[.21,1.4,.23],ep:[0,-1,-.4]},M:{h:[.23,1.15,.33]},m:['bi','fore'],s:[],eq:['dbz'],cam:[45,8]},
+birddog:{A:{...four,hl:[-.17,.05,.24],fl:[-.1,.08,-.66],fdl:[-1,-.1],epl:[-.5,0,-1],kpl:[0,-1,.15]},B:{h:[.17,.56,.84],fl:[-.1,.5,-1.08]},m:['low','glutes'],s:['abs','delts'],eq:[],cam:[65,14]},
+hack:{A:{p:[.86,-.12],a:-22,h:[.24,1.32,-.12],f:[.15,.1,.3],ep:[.6,-1,0],kp:[.2,.2,1]},B:{p:[.5,-.28],h:[.24,.96,-.28]},m:['quads'],s:['glutes'],eq:[['hackm']],cam:[60,10]},
+sumo:{A:{p:[.88,0],a:4,h:[.05,.7,.1],f:[.38,.07,0],ep:[.5,0,-1],kp:[1,.1,.6],fd:[0,.8]},B:{p:[.5,-.1],a:16,h:[.05,.32,.12]},m:['glutes','quads'],s:['hams'],eq:['gob'],cam:[25,10]},
+bulgarian:{A:{p:[.84,-.04],a:8,h:[.27,.76,.02],f:[.1,.07,.2],fl:[-.1,.5,-.66],fdl:[-1,-.25],kpl:[0,-1,.5]},B:{p:[.52,-.1],a:16,h:[.27,.44,.04]},m:['quads','glutes'],s:['hams'],eq:['dbz',['bench',.42,-.86,-.58]],cam:[65,10]},
+dbrdl:{A:{p:[.92,0],a:4,h:[.2,.84,.13],f:[.12,.07,0]},B:{p:[.85,-.24],a:74,h:[.2,.44,.16]},m:['hams','glutes'],s:['low'],eq:['db'],cam:[115,14]},
+crunch:{A:{p:[.12,0],a:-88,h:[.13,.2,-.66],f:[.13,.07,.42],ep:[1,.3,-.2],kp:[.1,1,.3]},B:{a:-60,h:[.13,.52,-.56]},m:['abs'],s:[],eq:[],cam:[65,14]},
+legraise:{A:{p:[.12,0],a:-90,h:[.28,.05,-.02],f:[.08,.16,.84],ep:[1,0,0],kp:[0,1,.2],fd:[1,.2]},B:{f:[.08,.96,.14],fd:[.2,-1],kp:[0,.3,1]},M:{f:[.08,.72,.62]},m:['abs'],s:['quads'],eq:[],cam:[65,14]},
+deadbug:{A:{p:[.12,0],a:-90,h:[.17,.78,-.44],f:[.1,.5,.42],ep:[1,0,.2],kp:[.1,1,.1],hl:[-.17,.78,-.44],fl:[-.1,.5,.42],fdl:[0,1],epl:[-1,0,.2],kpl:[-.1,1,.1]},B:{h:[.2,.3,-1.02],fl:[-.1,.2,.86],fdl:[1,.2]},m:['abs'],s:[],eq:[],cam:[60,20]},
+});
 MOVES.dbrow={...MOVES.row,eq:['db']};
 const DEF={ep:[0,-.1,-1],kp:[.12,.1,1],fd:[0,1]};
-for(const k in MOVES){const m=MOVES[k];m.A={...DEF,...m.A};m.B={...m.A,...m.B};if(m.A.fl&&!m.B.fl)m.B.fl=m.A.fl;if(m.B.fl&&!m.A.fl){m.A.fl=[-m.A.f[0],m.A.f[1],m.A.f[2]];m.A.fdl=m.A.fd}}
+for(const k in MOVES){const m=MOVES[k];m.A={...DEF,...m.A};m.B={...m.A,...m.B};if(m.A.hl)m.B.hl??=m.A.hl;if(m.A.fl&&!m.B.fl)m.B.fl=m.A.fl;if(m.B.fl&&!m.A.fl){m.A.fl=[-m.A.f[0],m.A.f[1],m.A.f[2]];m.A.fdl=m.A.fd}}
 const mix=(a,b,t,m)=>a.map((v,i)=>m?v*(1-t)*(1-2*t)+m[i]*4*t*(1-t)+b[i]*t*(2*t-1):v+(b[i]-v)*t);
 
 export function createStage(){
@@ -118,6 +147,9 @@ export function createStage(){
       if(k==='seat'){box(.34,.07,.4,pad,0,a-.035,b+.06);box(.07,a-.07,.07,steel,0,(a-.07)/2,b+.05);box(.36,.03,.3,steel,0,.015,b+.05)}
       if(k==='wall')box(1.5,2.1,.05,pad,0,1.05,a+(a<0?-.03:.03));
       if(k==='door'){for(const s of[-1,1])box(.09,2.2,.14,dark,s*a,1.1,b+.02);box(a*2+.09,.09,.14,dark,0,2.2,b+.02)}
+      if(k==='proneb'){const o=box(.28,.72,.07,pad,0,.8,.1);o.rotation.x=47*R;box(.05,.72,.05,steel,0,.36,.2);box(.06,.05,.9,steel,0,.025,.05);for(const z of[.48,-.38])box(.4,.04,.06,steel,0,.02,z)}
+      if(k==='pbar'){const g=cyl(.018,1.3,steel,gear);g.rotation.z=Math.PI/2;g.position.set(0,a,b);for(const s of[-1,1]){box(.07,a+.05,.07,dark,s*.66,(a+.05)/2,b);box(.1,.05,.8,dark,s*.66,.025,b)}}
+      if(k==='hackm'){const o=box(.36,.8,.07,pad,0,0,0);o.rotation.x=-22*R;for(const s of[-1,1]){const l=box(.05,2.1,.05,steel,s*.3,.92,-.42);l.rotation.x=-22*R}const q=box(.6,.04,.4,dark,0,.06,.32);q.rotation.x=-22*R;const sh=[-1,1].map(s=>[box(.09,.05,.2,pad,0,0,0),s]);live.push(h=>{const y=(h[0].y+h[1].y)/2,z=(h[0].z+h[1].z)/2;o.position.set(0,y-.16,z-.18);for(const[p,s]of sh)p.position.set(s*.19,y+.07,z-.12)})}
       if(k==='hyper'){const o=box(.34,.32,.08,pad,0,.62,.08);o.rotation.x=45*R;const l=box(.06,1.05,.06,steel,0,.36,-.16);l.rotation.x=48*R;box(.06,.05,1.1,steel,0,.03,-.05);box(.4,.05,.06,steel,0,.03,.48);const q=box(.4,.04,.2,dark,0,.14,-.56);q.rotation.x=45*R;for(const s of[-1,1]){const c=cyl(.05,.16,dark,gear);c.rotation.z=Math.PI/2;c.position.set(s*.1,.34,-.5)}}
       if(k==='cable')wire(a,b);if(k==='rope')wire(a,b,true);
       if(k==='press'){box(.34,.07,.36,pad,0,.29,-.16);const o=box(.34,.75,.07,pad,0,0,0);o.rotation.x=-52*R;const u=V(0,Math.cos(52*R),-Math.sin(52*R)),n=V(0,-Math.sin(52*R),-Math.cos(52*R));o.position.set(0,.42,-.2).addScaledVector(u,.36).addScaledVector(n,.15);box(.06,.26,.4,steel,0,.13,-.2);

@@ -1,4 +1,5 @@
 import{EX,POOL,AVOID,REPL,COMP,FOOD,FOCUS,STRETCH,WARM}from'./data.js';
+import{MORE}from'./vit.js';
 // Automatic program. Rep, set and rest ranges, the 200–500 kcal deficit and the doctor-clearance rule follow the ISSA course notes.
 export const bmi=p=>p.w/(p.h/100)**2;
 export const needsCoach=p=>p.med==='yes'||p.age<18||(p.goal==='lose'&&bmi(p)<18.5)||bmi(p)<17;
@@ -50,14 +51,33 @@ export function dose(p,id,month){
   return c?{s:b?3:4,r:b?[8,10]:[6,8],rest:b?90:120}:{s:3,r:[10,12],rest:60};
 }
 const r5=x=>Math.max(0,Math.round(x/5)*5);
-export function meals(t){
-  const small=t.kcal<1700||t.F<50,big=t.kcal>2500&&t.P>110,sum=(ms,i)=>ms.flat().reduce((a,[f,g])=>a+FOOD[f][i]*g/100,0);
-  const M=[[['egg',small?100:big?200:150],['oat',small?35:big?100:55]],[['rice',0],['chicken',0],['veg',150],['oil',0]],[['yogurt',small?150:200],['banana',100],['almond',small?10:20]],[['potato',0],['chicken',0],['veg',200],['oil',0]]];
+const G={egg:'morn',oat:'start',rice:'carb',potato:'carb',chicken:'prot',veg:'veg',yogurt:'dairy',laban:'dairy',banana:'fruit',almond:'nut',oil:'fat'};
+export const food=f=>FOOD[f]||MORE[f],group=f=>G[f]||MORE[f]?.[4];
+// what may take the place of each food of the day
+const BY=(g,plus=[])=>[...plus,...Object.keys(MORE).filter(f=>MORE[f][4]===g&&f!=='parsley')];
+export const swaps=o=>({egg:['yogurt','cottage','turkey','tuna','sardine'],oat:['bread','couscous','sweetpot','dates'],rice:['potato',...BY('carb')],potato:['rice',...BY('carb')],chicken:BY('prot'),veg:BY('veg'),oil:['avocado','walnut','almond'],yogurt:['laban','milk','cottage'],banana:BY('fruit'),almond:BY('nut')})[o]||[];
+// dry pulses and canned fish are kept to a sensible amount in one meal
+const CAP={lentil:100,chickpea:100,wbean:100,tuna:200,sardine:150,salmon:200,bread:250};
+export function meals(t,sw={}){
+  const own=Object.entries(sw).filter(([k,f])=>{const o=k.split('.')[1];return food(f)&&swaps(o).includes(f)});
+  if(!own.length)return build(t,{});
+  // a fatter choice brings its own calories: take them back from the carbs
+  let m,C=t.C;for(let i=0;i<4;i++){m=build({...t,C},Object.fromEntries(own));const d=m.kcal-t.kcal;if(d<=40||C<=t.C*.6)break;C=Math.max(t.C*.6,C-d/4)}return m;
+}
+function build(t,sw){
+  const small=t.kcal<1700||t.F<50,big=t.kcal>2500&&t.P>110,sum=(ms,i)=>ms.flat().reduce((a,[f,g])=>a+food(f)[i]*g/100,0);
+  const M=[[['egg',small?100:big?200:150],['oat',small?35:big?100:55]],[['rice',0],['chicken',0],['veg',150],['oil',0]],[['yogurt',small?150:200],['banana',100],['almond',small?10:20]],[['potato',0],['chicken',0],['veg',200],['oil',0]]].map((m,i)=>m.map(([o,g])=>[sw[i+'.'+o]||o,g,o]));
+  // a fixed portion of another food brings the same protein, carbs or fat as the first one
+  const main={egg:1,oat:2,yogurt:1,banana:2,almond:3},as=(f,o,g)=>f===o?g:!main[o]?g:Math.min(CAP[f]||400,r5(FOOD[o][main[o]]*g/Math.max(1,food(f)[main[o]])));
   // low protein, carbs or fat (a coach's code): smaller fixed portions, so the total still fits
-  const base=M.map(m=>m.map(f=>f[1]));for(const z of[1,.75,.5,.25,0]){M.forEach((m,i)=>m.forEach((f,j)=>{if(f[0]!=='veg'&&base[i][j])f[1]=f[0]==='egg'?Math.round(base[i][j]*z/50)*50:r5(base[i][j]*z)}));if(sum(M,1)+Math.max(0,t.C-sum(M,2))*.1<=t.P+4&&sum(M,2)<=t.C+4&&sum(M,3)<=t.F+2)break}
-  const leftC=Math.max(0,t.C-sum(M,2)),rice=r5(leftC*.6/.78),pot=r5((leftC-rice*.78)/.16);M[1][0][1]=rice;M[3][0][1]=pot;
-  const ch=r5(Math.max(0,t.P-sum(M,1))/.225);M[1][1][1]=r5(ch*.55);M[3][1][1]=Math.max(0,ch-M[1][1][1]);
-  const oil=Math.max(0,Math.round(t.F-sum(M,3)));M[1][3][1]=Math.ceil(oil/2);M[3][3][1]=Math.floor(oil/2);
+  const base=M.map(m=>m.map(f=>f[1]));for(const z of[1,.75,.5,.25,0]){M.forEach((m,i)=>m.forEach((f,j)=>{if(f[2]!=='veg'&&base[i][j])f[1]=as(f[0],f[2],f[2]==='egg'?Math.round(base[i][j]*z/50)*50:r5(base[i][j]*z))}));if(sum(M,1)+Math.max(0,t.C-sum(M,2))*.1<=t.P+4&&sum(M,2)<=t.C+4&&sum(M,3)<=t.F+2)break}
+  // a food at its limit shares the meal with the first food: lentils and a little rice
+  const extra=[],fill=(e,k,need,meal)=>{const d=food(e[0])[k]/100,g=r5(Math.max(0,need)/d),c=CAP[e[0]]||2000;e[1]=Math.min(c,g);if(g>c){const o=food(e[2])[k]/100,x=r5((need-c*d)/o);if(x>0)extra.push([meal,[e[2],x,e[2]]])}};
+  const A=M[1][0],B=M[3][0],leftC=Math.max(0,t.C-sum(M,2));fill(A,2,leftC*.6,1);
+  const put=()=>{while(extra.length){const[k,e]=extra.pop();M[k].splice(1,0,e)}};const part=!extra.length;put();fill(B,2,part?leftC-A[1]*(food(A[0])[2]/100):t.C-sum(M,2),3);put();
+  const X=M[1].find(e=>e[2]==='chicken'),Y=M[3].find(e=>e[2]==='chicken'),pa=food(X[0])[1]/100,leftP=Math.max(0,t.P-sum(M,1));
+  if(X[0]===Y[0]&&!CAP[X[0]]){const ch=r5(leftP/pa);X[1]=r5(ch*.55);Y[1]=Math.max(0,ch-X[1])}else{fill(X,1,leftP*.55,1);put();fill(Y,1,t.P-sum(M,1),3);put()}
+  const oil=Math.max(0,Math.round(t.F-sum(M,3))),fa=(e,g)=>e[1]=e[0]==='oil'?g:r5(g/food(e[0])[3]*100);fa(M[1].at(-1),Math.ceil(oil/2));fa(M[3].at(-1),Math.floor(oil/2));
   const out=M.map(m=>m.filter(x=>x[1]>0)),P=sum(out,1),C=sum(out,2),F=sum(out,3);
   return{list:out,P:Math.round(P),C:Math.round(C),F:Math.round(F),kcal:Math.round((P*4+C*4+F*9)/10)*10};
 }
