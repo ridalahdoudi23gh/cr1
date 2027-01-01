@@ -7,12 +7,14 @@ const page=(await(await fetch('http://localhost:9222/json')).json()).find(p=>p.t
 let n=0;const js=e=>new Promise((ok,no)=>{const id=++n,h=m=>{const d=JSON.parse(m.data);if(d.id!==id)return;ws.removeEventListener('message',h);d.result?.exceptionDetails?no(new Error(JSON.stringify(d.result.exceptionDetails))):ok(d.result.result.value)};ws.addEventListener('message',h);ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true}}))});
 const shot=k=>writeFileSync(`out/shot-${k}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:5e7})),h1=()=>js("document.querySelector('h1')?.textContent");
 const must=(name,v,want)=>{console.log(name,JSON.stringify(v));if(want!==undefined&&v!==want){shot('failed');console.error('expected',want);process.exitCode=1}};
+// the emulator can be slow to deliver a key press: wait for the page, at most 12 seconds
+const until=async e=>{const t=Date.now();let v;while(!(v=await js(e))&&Date.now()-t<12000)await W(300);console.log('ms',Date.now()-t);return v};
 must('native',await js('Capacitor.isNativePlatform()'),true);must('welcome',await h1());must('3d canvas',await js("!!document.querySelector('.fig canvas')"),true);shot('1-welcome');
 must('server answers',await js("import('./config.js').then(m=>fetch(m.CFG.url+'/auth/v1/health',{headers:{apikey:m.CFG.key}})).then(r=>r.status)"),200);
 must('font',await js("document.fonts.load('700 16px Alexandria').then(f=>f.length>0)"),true);
 await js("document.querySelector('[data-a=start]').click()");await W(1500);must('sign-up',await h1(),'Create your account');shot('2-signup');
-sh('adb shell input keyevent 4');await W(1500);must('after back button',await js("!!document.querySelector('[data-a=start]')"),true);
-await js("document.querySelector('[data-a=start]').click()");await W(1000);await js("document.querySelector('[data-a=doc][data-v=priv]').click()");await W(1000);must('privacy page',await h1(),'Privacy policy');sh('adb shell input keyevent 4');await W(1200);must('second page back',await js("!!document.querySelector('#am')"),true);sh('adb shell input keyevent 4');await W(1200);
+sh('adb shell input keyevent 4');await W(1500);must('after back button',await until("!!document.querySelector('[data-a=start]')"),true);
+await js("document.querySelector('[data-a=start]').click()");await W(1000);await js("document.querySelector('[data-a=doc][data-v=priv]').click()");await W(1000);must('privacy page',await h1(),'Privacy policy');sh('adb shell input keyevent 4');await W(1200);must('second page back',await until("!!document.querySelector('#am')"),true);sh('adb shell input keyevent 4');await W(1200);
 await js("document.querySelector('[data-a=lang][data-v=ar]').click()");await W(1500);shot('3-arabic');must('wide',await js('document.documentElement.scrollWidth-innerWidth'),0);
 // one press only; the emulator can be slow to report that the home screen is in front
 sh('adb shell input keyevent 4');const t0=Date.now();let front=true;while(front&&Date.now()-t0<12000){await W(500);front=sh('adb shell dumpsys activity activities').match(/topResumedActivity.*/)?.[0].includes(P)??true}
