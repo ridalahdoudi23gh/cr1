@@ -28,6 +28,8 @@ export const upsert=async(p,body)=>call('/rest/v1/'+p,{method:'POST',body,token:
 export const add=async(p,body)=>call('/rest/v1/'+p,{method:'POST',body,token:await token(),headers:{Prefer:'return=minimal'}});
 export const del=async p=>call('/rest/v1/'+p,{method:'DELETE',token:await token(),headers:{Prefer:'return=minimal'}});
 export const rpc=async(f,body={})=>call('/rest/v1/rpc/'+f,{method:'POST',body,token:await token()});
+// The assistant: {text,left} or {error}
+export const ask=async body=>call('/functions/v1/ask',{method:'POST',body,token:await token()});
 // Private photo files: <user id>/<day>_<pose>.jpg
 const B='progress';
 export const files=async id=>(await call('/storage/v1/object/list/'+B,{method:'POST',body:{prefix:id,limit:1000,sortBy:{column:'name',order:'asc'}},token:await token()})).map(f=>f.name).filter(n=>/^\d{4}-\d\d-\d\d_(front|back|right|left)\.jpg$/.test(n)).sort();
