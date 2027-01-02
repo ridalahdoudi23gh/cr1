@@ -15,7 +15,7 @@ const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const plus=(n,from)=>{const d=from?new Date(from+'T12:00'):new Date();d.setDate(d.getDate()+n);return day(d)};
 const nice=k=>new Intl.DateTimeFormat({en:'en-GB',fr:'fr',ar:'ar-MA-u-nu-latn'}[S.lang],{day:'numeric',month:'long'}).format(new Date(k+'T12:00'));
 const over=()=>!S.coach&&S.until&&S.until<day();
-const VER='2027.01.02'; // shown on the account page, so a client can say which version they have
+const VER='2027.01.02b'; // shown on the account page, so a client can say which version they have
 const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,c=>c.charCodeAt()-1632).replace(',','.').replace('٫','.'));return isFinite(n)?n:NaN};
 const sgn=n=>'\u2066'+(n>0?'+':'−')+Math.abs(n)+'\u2069',ltr=s=>'\u2066'+s+'\u2069';
 // 3D
